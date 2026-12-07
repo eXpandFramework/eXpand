@@ -11,7 +11,7 @@ export default function (pi: any): void {
     // The engine re-registers this command on first use; the E4 contract pins
     // the two registrations together, so keep this text equal to menu.ts's.
     description:
-      "DevExpress menu: Build | Publish | Last build status | Cancel AzDO build | Start AzDO watcher → RX-XAF | eXpand → Lab | Release",
+      "DevExpress menu: Build | Publish | Build & Publish | Last build status | Cancel AzDO build | Start AzDO watcher | Publish GitHub release → RX-XAF | eXpand → Lab | Release",
     handler: async (args: unknown, ctx: unknown) => {
       if (!handler) {
         const spec = "./engine.js";

@@ -14,21 +14,19 @@ import { createRequire } from "node:module";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import { piRoot } from "@pi/pi-dev/pi-dist.js";
 
 const RX = "C:/Work/Reactive.XAF/.pi/extensions/reactive-xaf-build";
 
+/** `require` anchored at pi's own install, so the modules asked for below are
+ *  the ones pi itself loads. The install comes from the shared locator, which
+ *  tries the launcher on PATH, then the entry this process runs from, then
+ *  module resolution, and verifies every candidate before believing it. The
+ *  path this used to build from `process.execPath` named the node installation
+ *  instead of npm's global prefix, where pi actually lives here, so the first
+ *  `/devexpress` threw before the menu could open. */
 function requireFromPi(): NodeRequire {
-  const piPkg = path.join(
-    path.dirname(process.execPath),
-    "node_modules",
-    "@earendil-works",
-    "pi-coding-agent",
-    "package.json",
-  );
-  if (!fs.existsSync(piPkg)) {
-    throw new Error("expand-build: pi-coding-agent not next to node.exe at " + piPkg);
-  }
-  return createRequire(piPkg);
+  return createRequire(path.join(piRoot(), "package.json"));
 }
 
 function loadEngine(): {
@@ -63,9 +61,17 @@ export function attachEngine(pi: any): (args: unknown, ctx: unknown) => Promise<
     }
     return orig(name, def);
   };
-  const engine = loadEngine();
-  engine.registerBuildCommand(pi, { profile: engine.expandProfile });
-  pi.registerCommand = orig;
+  try {
+    const engine = loadEngine();
+    engine.registerBuildCommand(pi, { profile: engine.expandProfile });
+  } finally {
+    // The borrow ends with the attach, whatever the outcome: the locator's
+    // no-route refusal is a routine first-use failure, and a retry re-enters
+    // this function while the wrapper is installed. Without the finally a
+    // failed attach would leave pi's registration surface wrapped, and the
+    // retry would save that wrapper as the original to restore.
+    pi.registerCommand = orig;
+  }
   if (!captured?.handler) throw new Error("expand-build: registerBuildCommand did not register");
   return captured.handler;
 }

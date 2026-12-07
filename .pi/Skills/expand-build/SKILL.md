@@ -13,7 +13,9 @@ tree. Skill lives at `D:/expand/.pi/Skills/expand-build/SKILL.md`.
 `C:/Work/Reactive.XAF/.pi/extensions/reactive-xaf-build/menu.ts` — the
 composition root that owns `registerBuildCommand` — and takes
 `expandProfile` from that tree's `profile.ts`, attaching
-`{ profile: expandProfile }`.
+`{ profile: expandProfile }`. jiti comes from pi's own install, named by
+pi-dev's locator (the launcher on PATH, then the running entry, then module
+resolution, each verified), so the loader never guesses where pi lives.
 `expandProfile.detect(cwd)` matches `Directory.Packages.props` +
 `Xpand/Xpand.ExpressApp.Modules`. The engine, pane, watcher, and azdo
 scripts stay in Reactive.XAF.

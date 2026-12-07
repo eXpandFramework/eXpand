@@ -152,6 +152,18 @@ function caseBootProof(proof: any): void {
 (async () => {
   // Section: the floor — @pi/ names resolved for a plain-tsx host, armed BEFORE
   // the harness import, which is itself a @pi/ name.
+  process.on("uncaughtException", (err) => {
+    fail++;
+    console.log("FAIL crash uncaught: " + ((err as Error)?.stack ?? String(err)));
+    console.log(`\n${ok} passed, ${fail} failed`);
+    process.exitCode = 1;
+  });
+  process.on("unhandledRejection", (err) => {
+    fail++;
+    console.log("FAIL crash rejected: " + ((err as Error)?.stack ?? String(err)));
+    console.log(`\n${ok} passed, ${fail} failed`);
+    process.exitCode = 1;
+  });
   await import(new URL("./resolve.mjs", import.meta.url).href);
   const { buildRealRunner } = await import("@pi/pi-dev/real-runner.js");
   const { ensureBootProof } = await import("@pi/pi-dev/boot-proof.js");

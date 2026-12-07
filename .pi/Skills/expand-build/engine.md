@@ -1,6 +1,6 @@
 ---
 name: expand-build/engine
-description: "Use when the /devexpress command first fires and the loader jiti-loads the Reactive.XAF engine (profile + build) from C:/Work/Reactive.XAF."
+description: "Use when the /devexpress command first fires and the loader jiti-loads the Reactive.XAF engine (profile + menu) from C:/Work/Reactive.XAF."
 ---
 
 # engine.ts — lazy engine attach
@@ -11,11 +11,15 @@ description: "Use when the /devexpress command first fires and the loader jiti-l
 ## What it does
 
 1. **Captures the engine's handler.** Wraps `pi.registerCommand` so the
-   "devexpress" definition the RX engine registers is captured, then
-   restores the original `registerCommand` right after.
-2. **jiti-loads the RX engine.** Resolves jiti via `createRequire` on
-   `pi-coding-agent`'s package.json located next to `node.exe`, then
-   loads `profile.ts` and `build.ts` from
+   "devexpress" definition the RX engine registers is captured, and
+   restores the original in a `finally`, so the borrow of the host's
+   registration surface ends when the attach ends — including when it
+   throws.
+2. **jiti-loads the RX engine.** Resolves jiti as a dependency of the pi
+   install pi-dev's locator names (`piRoot()` — the launcher on PATH, then
+   the running entry, then module resolution, each candidate verified), then
+   loads `profile.ts` (for `expandProfile`) and `menu.ts` (the composition
+   root that owns `registerBuildCommand`) from
    `C:/Work/Reactive.XAF/.pi/extensions/reactive-xaf-build` with
    `moduleCache: false`, so sources re-load fresh every boot.
 3. **Registers with the profile.** Calls
@@ -27,9 +31,13 @@ description: "Use when the /devexpress command first fires and the loader jiti-l
 
 ## Failure modes (all throw)
 
-- `pi-coding-agent` package.json not found next to `node.exe` → the
-  jiti require fails loudly.
-- `profile.ts` or `build.ts` missing in the RX extension dir → error
+- `@pi/pi-dev/pi-dist.js` does not resolve at import → the command dies
+  before it starts. That name is answered by pi's loader's alias table
+  under pi, and by this tree's own `resolve.mjs` floor in a plain-node
+  host; a host that answers neither aborts with node's module error.
+- No route names a pi install → the locator throws with every attempt and
+  its reason, and the jiti require never runs.
+- `profile.ts` or `menu.ts` missing in the RX extension dir → error
   names the missing file.
 - The engine registers no "devexpress" handler → "registerBuildCommand
   did not register".
