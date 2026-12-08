@@ -78,8 +78,18 @@ if ($artifactstagingdirectory){
 }
 
 Write-HostFormatted "Restore DX Sources" -Section
-$env:DxFeed=$DXApiFeed
-$DXVersion=Get-DevExpressVersion (Get-DevExpressVersion)
+# The newest DX minor, asked of nuget.org. `Get-DevExpressVersion` with no argument
+# queries `$env:DxFeed` for `DevExpress.ExpressApp`, and this block used to point
+# that variable at the private DX feed first. That feed stops at 25.2, so the
+# query returned nothing and the cmdlet threw "Sequence contains no elements" —
+# after the build and the packing were already done, which failed a green build
+# and skipped the artifact publish that follows it. nuget.org is where the
+# Reactive.XAF pipeline already asks the same question and gets 26.1.7.
+# The answer is sorted because NuGet's metadata resource returns it unordered:
+# `Select-Object -First 1` alone could name an older minor as the newest.
+$env:DxFeed="https://api.nuget.org/v3/index.json"
+$dxMinor=(Get-XAFLatestMinors -Source $env:DxFeed | Sort-Object { [version]$_ } -Descending | Select-Object -First 1)
+$DXVersion=Get-DevExpressVersion $dxMinor
 Set-Location $WorkingDirectory
 Move-PaketSource 0 "C:\Program Files (x86)\DevExpress $DXVersion\Components\System\Components\Packages"
 # Push-Location $WorkingDirectory\Xpand.Plugins
