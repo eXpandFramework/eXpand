@@ -14,8 +14,8 @@
     <tags>DevExpress, eXpand, XAF, eXpressApp</tags>
     <projectUrl>http://www.expandframework.com/#StateMachine</projectUrl>
     <dependencies>
-      <dependency id="eXpandLib" version="26.1.601.0" />
-      <dependency id="eXpandSecurity" version="26.1.601.0" />
+      <dependency id="eXpandLib" version="26.1.700.0" />
+      <dependency id="eXpandSecurity" version="26.1.700.0" />
     </dependencies>
   </metadata>
   <files>
